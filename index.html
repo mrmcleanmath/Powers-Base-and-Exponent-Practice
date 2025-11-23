@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Powers – Base and Exponent Practice</title>
+<style>
+  :root{
+    --bg:#ffffff; --fg:#111111; --card:#f7f7f9; --muted:#666;
+    --ok:#1b8f2e; --bad:#c62828; --accent:#0b57d0;
+  }
+  body{
+    margin:0; padding:16px;
+    font-family:Arial,Helvetica,sans-serif;
+    background:var(--bg); color:var(--fg);
+  }
+  h1{
+    margin:0 0 12px;
+    font-size:clamp(20px,3.2vw,28px);
+  }
+  .row{
+    display:flex; flex-wrap:wrap;
+    align-items:center; gap:10px;
+    margin:8px 0;
+  }
+  select,button,input{
+    font-size:16px;
+  }
+  button{
+    padding:8px 14px;
+    border:1px solid #bbb;
+    background:#fff;
+    border-radius:10px;
+    cursor:pointer;
+  }
+  button:hover{border-color:#888;}
+  .pill{
+    padding:6px 10px;
+    border-radius:999px;
+    background:#eee;
+    font-size:14px;
+  }
+  .wrap{
+    border:1px solid #ddd;
+    border-radius:14px;
+    background:#fff;
+    padding:14px;
+    margin-top:12px;
+  }
+  .center{display:flex; justify-content:center;}
+
+  .problem{
+    font-size:32px;
+    text-align:center;
+    margin:10px 0 14px;
+  }
+  .powerBase{
+    font-size:32px;
+  }
+  .powerExp{
+    font-size:22px;
+    vertical-align:super;
+  }
+  #answerInput{
+    font-size:24px;
+    padding:6px 10px;
+    width:180px;
+    text-align:center;
+  }
+  .feedback{
+    min-height:1.6em;
+    font-weight:700;
+    margin-top:8px;
+    text-align:center;
+  }
+  .feedback.ok{color:var(--ok);}
+  .feedback.bad{color:var(--bad);}
+  .summary{
+    margin-top:10px;
+    font-size:14px;
+    color:var(--muted);
+    text-align:center;
+  }
+  footer{margin-top:22px; opacity:.8;}
+
+  /* Worksheet */
+  #worksheetArea{display:none;}
+  #columns{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+  .card{
+    border:1px solid #e2e2e2;
+    border-radius:12px;
+    background:#fafafa;
+    padding:10px 12px;
+    width:100%;
+  }
+  .card h3{
+    margin:0 0 6px;
+    font-size:16px;
+  }
+  .card .probText{
+    font-size:22px;
+    margin:4px 0;
+  }
+  .card .powerBase{
+    font-size:24px;
+  }
+  .card .powerExp{
+    font-size:18px;
+    vertical-align:super;
+  }
+  .card .a{
+    display:none;
+    font-weight:600;
+    margin-top:6px;
+  }
+  .card .btns{
+    margin-top:8px;
+  }
+
+  /* High contrast */
+  .hi-contrast{
+    --bg:#000; --fg:#fff; --card:#0b0b0b; --muted:#bbb;
+    --ok:#7CFC00; --bad:#ff5252; --accent:#ffd400;
+  }
+  .hi-contrast button,
+  .hi-contrast select,
+  .hi-contrast input{
+    background:#111;
+    color:#fff;
+    border-color:#666;
+  }
+
+  .sr{
+    position:absolute;
+    left:-9999px;
+    width:1px;
+    height:1px;
+    overflow:hidden;
+  }
+</style>
+</head>
+<body>
+  <h1>Powers – Base and Exponent Practice</h1>
+
+  <div class="row">
+    <label>Mode:
+      <select id="modeSelect" aria-label="Mode">
+        <option value="game">Game Mode</option>
+        <option value="worksheet">Worksheet Mode</option>
+      </select>
+    </label>
+    <label>Difficulty:
+      <select id="diffSelect" aria-label="Difficulty">
+        <option value="easy">Easy (base up to 10)</option>
+        <option value="medium">Medium (base up to 20)</option>
+        <option value="hard">Hard (base up to 90)</option>
+      </select>
+    </label>
+    <button id="contrastBtn" aria-pressed="false" onclick="toggleContrast()">High Contrast</button>
+    <button id="soundBtn" aria-pressed="true" onclick="toggleSound()">Sound: On</button>
+    <button id="timerBtn" aria-pressed="false" onclick="toggleTimer()">Timer: Off</button>
+    <span class="pill">Keyboard: Enter submit | N next | Esc clear</span>
+  </div>
+
+  <!-- Game -->
+  <section id="gameArea" class="wrap" role="region" aria-label="Game area">
+    <div id="timerDisplay" class="summary" aria-live="polite"></div>
+    <div id="problem" class="problem" aria-live="polite"></div>
+    <div class="center">
+      <label for="answerInput" class="sr">Answer</label>
+      <input id="answerInput" type="text" inputmode="numeric" autocomplete="off" />
+    </div>
+    <div class="row center">
+      <button onclick="submitAnswer()">Submit (Enter)</button>
+      <button onclick="nextProblem()">Next (N)</button>
+      <button onclick="clearAnswer()">Clear (Esc)</button>
+    </div>
+    <div id="feedback" class="feedback" aria-live="polite"></div>
+    <div id="summary" class="summary"></div>
+  </section>
+
+  <!-- Worksheet -->
+  <section id="worksheetArea" class="wrap" role="region" aria-label="Worksheet area">
+    <p>Calculate each power. You can reveal answers one at a time or all at once.</p>
+    <div class="row">
+      <label>Set size:
+        <select id="wsSize">
+          <option>5</option>
+          <option selected>10</option>
+          <option>15</option>
+        </select>
+      </label>
+      <button onclick="generateWorksheet()">Generate</button>
+      <button onclick="revealAll()">Reveal All</button>
+      <button onclick="hideAll()">Hide All</button>
+    </div>
+    <div id="columns"></div>
+  </section>
+
+  <footer>Created by Mr. McLean Math</footer>
+
+  <div id="live" class="sr" aria-live="polite"></div>
+
+<script>
+/* ===== Helpers ===== */
+const randInt = (a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+
+function beep(success=true){
+  if(!soundOn) return;
+  const ctx = new (window.AudioContext||window.webkitAudioContext)();
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  o.connect(g); g.connect(ctx.destination);
+  o.type = 'sine';
+  o.frequency.value = success ? 880 : 220;
+  g.gain.value = 0.001;
+  g.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime+0.01);
+  o.start();
+  setTimeout(()=>{
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+0.09);
+    o.stop(ctx.currentTime+0.1);
+  },90);
+}
+
+// Format integer with space as thousands separator
+function formatInt(n){
+  const sign = n < 0 ? '-' : '';
+  let s = Math.abs(n).toString();
+  s = s.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return sign + s;
+}
+
+/* ===== Problem generation ===== */
+// Single base and exponent:
+// base^exp, exp between 2 and 5, base range depends on difficulty.
+function baseMaxForDiff(diff){
+  if(diff === 'easy') return 10;
+  if(diff === 'medium') return 20;
+  if(diff === 'hard') return 90;
+  return 20;
+}
+
+function genProblem(diff){
+  const maxBase = baseMaxForDiff(diff);
+  const base = randInt(2, maxBase);      // avoid base = 1 (too trivial)
+  const exp  = randInt(2, 5);            // exponents 2,3,4,5
+  const value = Math.pow(base, exp);
+  return { base, exp, value };
+}
+
+/* ===== Game state & UI ===== */
+let currentProblem = null;
+let stats = {answered:0, correct:0, streak:0, best:0, score:0};
+let soundOn = true;
+
+/* Timer (default OFF) */
+let timerOn = false;
+let timerStart = null;
+let timerInterval = null;
+
+function startTimer(){
+  timerStart = Date.now();
+  if(timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(updateTimerDisplay, 250);
+}
+
+function stopTimer(){
+  if(timerInterval) clearInterval(timerInterval);
+  timerInterval = null;
+}
+
+function updateTimerDisplay(){
+  if(!timerOn || !timerStart){
+    document.getElementById('timerDisplay').textContent = '';
+    return;
+  }
+  const elapsedMs = Date.now() - timerStart;
+  const seconds = Math.floor(elapsedMs/1000);
+  const mins = Math.floor(seconds/60);
+  const secs = seconds % 60;
+  const text = 'Time: ' + mins + ':' + secs.toString().padStart(2,'0');
+  document.getElementById('timerDisplay').textContent = text;
+}
+
+function toggleTimer(){
+  timerOn = !timerOn;
+  const btn = document.getElementById('timerBtn');
+  btn.textContent = 'Timer: ' + (timerOn?'On':'Off');
+  btn.setAttribute('aria-pressed', timerOn?'true':'false');
+  if(timerOn){
+    startTimer();
+  }else{
+    stopTimer();
+    document.getElementById('timerDisplay').textContent = '';
+  }
+}
+
+function currentDiff(){
+  return document.getElementById('diffSelect').value;
+}
+
+function renderProblem(){
+  const diff = currentDiff();
+  currentProblem = genProblem(diff);
+
+  const p = currentProblem;
+  const html = '<span class="powerBase">' + p.base +
+               '</span><sup class="powerExp">' + p.exp +
+               '</sup> = ?';
+
+  document.getElementById('problem').innerHTML = html;
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('feedback').className = 'feedback';
+  clearAnswer(false);
+  if(timerOn){
+    startTimer();
+  }
+}
+
+function submitAnswer(){
+  if(!currentProblem) return;
+  const input = document.getElementById('answerInput').value.trim();
+  if(input === ''){
+    announce('Type an answer first');
+    return;
+  }
+  // Allow spaces in input (in case someone types "5 904 900 000")
+  const normalized = input.replace(/\s+/g,'');
+  const val = Number(normalized);
+  if(!Number.isInteger(val)){
+    announce('Please enter a whole number');
+    return;
+  }
+
+  const correct = (val === currentProblem.value);
+  const fb = document.getElementById('feedback');
+
+  stats.answered++;
+  if(correct){
+    stats.correct++;
+    stats.streak++;
+    stats.best = Math.max(stats.best, stats.streak);
+    stats.score += 10;
+    fb.textContent = 'Correct!';
+    fb.className = 'feedback ok';
+    beep(true);
+  }else{
+    stats.streak = 0;
+    fb.textContent =
+      'Incorrect. Answer: ' + formatInt(currentProblem.value);
+    fb.className = 'feedback bad';
+    beep(false);
+  }
+  updateSummary();
+}
+
+function nextProblem(){
+  renderProblem();
+}
+
+function clearAnswer(focus=true){
+  const el = document.getElementById('answerInput');
+  el.value = '';
+  if(focus) el.focus();
+}
+
+function updateSummary(){
+  const a = stats.answered;
+  const c = stats.correct;
+  const s = stats.streak;
+  const b = stats.best;
+  const sc = stats.score;
+  const acc = a ? Math.round(100*c/a) : 0;
+  document.getElementById('summary').textContent =
+    'Answered: ' + a +
+    ' | Correct: ' + c +
+    ' | Accuracy: ' + acc + '%' +
+    ' | Streak: ' + s +
+    ' | Best: ' + b +
+    ' | Score: ' + sc;
+}
+
+function toggleContrast(){
+  const body = document.body;
+  const pressed = body.classList.toggle('hi-contrast');
+  document.getElementById('contrastBtn')
+    .setAttribute('aria-pressed', pressed?'true':'false');
+}
+
+function toggleSound(){
+  soundOn = !soundOn;
+  const btn = document.getElementById('soundBtn');
+  btn.textContent = 'Sound: ' + (soundOn?'On':'Off');
+  btn.setAttribute('aria-pressed', soundOn?'true':'false');
+}
+
+function announce(msg){
+  const live = document.getElementById('live');
+  live.textContent = '';
+  setTimeout(()=>{ live.textContent = msg; },10);
+}
+
+/* Keyboard shortcuts */
+document.addEventListener('keydown',(e)=>{
+  const k = e.key;
+  if(k === 'Enter'){
+    submitAnswer();
+  }else if(k === 'n' || k === 'N'){
+    nextProblem();
+  }else if(k === 'Escape'){
+    clearAnswer();
+  }
+});
+
+/* ===== Worksheet mode ===== */
+function generateWorksheet(){
+  const size = parseInt(document.getElementById('wsSize').value,10);
+  const diff = currentDiff();
+  const container = document.getElementById('columns');
+  container.innerHTML = '';
+
+  for(let i=1;i<=size;i++){
+    const pr = genProblem(diff);
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    const exprHtml =
+      '<span class="powerBase">' + pr.base +
+      '</span><sup class="powerExp">' + pr.exp +
+      '</sup> = ____';
+
+    card.innerHTML = ''
+      + '<h3>' + i + '.</h3>'
+      + '<div class="probText">' + exprHtml + '</div>'
+      + '<div class="btns"><button aria-expanded="false">Reveal</button></div>'
+      + '<div class="a">Answer: ' + formatInt(pr.value) + '</div>';
+
+    const btn = card.querySelector('button');
+    const ans = card.querySelector('.a');
+    btn.addEventListener('click',()=>{
+      const show = ans.style.display === 'block';
+      ans.style.display = show ? 'none' : 'block';
+      btn.textContent = show ? 'Reveal' : 'Hide';
+      btn.setAttribute('aria-expanded', (!show).toString());
+    });
+
+    container.appendChild(card);
+  }
+}
+
+function revealAll(){
+  document.querySelectorAll('#columns .a').forEach(el=>el.style.display='block');
+  document.querySelectorAll('#columns .btns button')
+    .forEach(b=>{ b.textContent='Hide'; b.setAttribute('aria-expanded','true'); });
+}
+
+function hideAll(){
+  document.querySelectorAll('#columns .a').forEach(el=>el.style.display='none');
+  document.querySelectorAll('#columns .btns button')
+    .forEach(b=>{ b.textContent='Reveal'; b.setAttribute('aria-expanded','false'); });
+}
+
+/* Mode switching */
+document.getElementById('modeSelect').addEventListener('change',()=>{
+  const m = document.getElementById('modeSelect').value;
+  if(m === 'worksheet'){
+    document.getElementById('gameArea').style.display = 'none';
+    document.getElementById('worksheetArea').style.display = 'block';
+    stopTimer();
+    document.getElementById('timerDisplay').textContent = '';
+  }else{
+    document.getElementById('worksheetArea').style.display = 'none';
+    document.getElementById('gameArea').style.display = 'block';
+    renderProblem();
+  }
+});
+
+/* Difficulty change: regenerate in game mode */
+document.getElementById('diffSelect').addEventListener('change',()=>{
+  if(document.getElementById('modeSelect').value === 'game'){
+    renderProblem();
+  }
+});
+
+/* Init */
+renderProblem();
+document.getElementById('answerInput').focus();
+</script>
+</body>
+</html>
